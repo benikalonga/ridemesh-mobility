@@ -1,0 +1,31 @@
+{
+  "name": "ridemesh-mobility",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mobile-first offline PWA for shared shuttle and parcel operators: corridor seat booking, zone fares, prepaid ride passes, multi-drop parcel runs and driver cash-up.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n server,web -c blue,magenta \"npm run dev -w apps/server\" \"npm run dev -w apps/web\"",
+    "build": "npm run build -w apps/server && npm run build -w apps/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "db:migrate": "npm run db:migrate -w apps/server",
+    "db:seed": "npm run db:seed -w apps/server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.8"
+  },
+  "overrides": {
+    "glob": "^13.0.7"
+  }
+}
