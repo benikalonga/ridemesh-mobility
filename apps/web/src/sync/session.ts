@@ -1,21 +1,21 @@
 import { useEffect, useState } from 'react';
 
-const KEYS = { device: 'device_id', actor: 'actor_id', roles: 'actor_roles', scope: 'sync_scope' } as const;
+const SLOT = { device: 'device_id', actor: 'actor_id', roles: 'actor_roles', scope: 'sync_scope' } as const;
 
-function read(key: string, fallback = ''): string {
+function read(name: string, fallback = ''): string {
   try {
-    return localStorage.getItem(key) ?? fallback;
+    return localStorage.getItem(name) ?? fallback;
   } catch {
     return fallback;
   }
 }
 
 export function deviceId(): string {
-  let id = read(KEYS.device);
+  let id = read(SLOT.device);
   if (!id) {
     id = 'DEV_' + crypto.randomUUID().replace(/-/g, '').slice(0, 16).toUpperCase();
     try {
-      localStorage.setItem(KEYS.device, id);
+      localStorage.setItem(SLOT.device, id);
     } catch {
       /* private mode: id lives for this tab only */
     }
@@ -30,13 +30,13 @@ export interface Session {
 }
 
 export function getSession(): Session {
-  return { actorId: read(KEYS.actor, 'OPERATOR_001'), roles: read(KEYS.roles, 'STOP_AGENT,CREW,DISPATCHER'), scope: read(KEYS.scope, 'ROUTE_01') };
+  return { actorId: read(SLOT.actor, 'OPERATOR_001'), roles: read(SLOT.roles, 'STOP_AGENT,CREW,DISPATCHER'), scope: read(SLOT.scope, 'ROUTE_01') };
 }
 
 export function saveSession(s: Session): void {
-  localStorage.setItem(KEYS.actor, s.actorId);
-  localStorage.setItem(KEYS.roles, s.roles);
-  localStorage.setItem(KEYS.scope, s.scope);
+  localStorage.setItem(SLOT.actor, s.actorId);
+  localStorage.setItem(SLOT.roles, s.roles);
+  localStorage.setItem(SLOT.scope, s.scope);
   window.dispatchEvent(new Event('session-changed'));
 }
 

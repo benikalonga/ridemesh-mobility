@@ -11,13 +11,13 @@ export interface RequestContext {
   scopes: string[];
 }
 
-const TOKEN = /^[A-Za-z0-9_-]{1,64}$/;
+const SAFE_HEADER = /^[A-Za-z0-9_-]{1,64}$/;
 
 function list(header: string | undefined): string[] {
   return (header ?? '')
     .split(',')
     .map((s) => s.trim())
-    .filter((s) => TOKEN.test(s));
+    .filter((s) => SAFE_HEADER.test(s));
 }
 
 /**
@@ -28,7 +28,7 @@ function list(header: string | undefined): string[] {
 export const requestContext: RequestHandler = (req, res, next) => {
   const actorId = req.header('x-actor-id') ?? '';
   const deviceId = req.header('x-device-id') ?? '';
-  if (!TOKEN.test(actorId) || !TOKEN.test(deviceId)) {
+  if (!SAFE_HEADER.test(actorId) || !SAFE_HEADER.test(deviceId)) {
     res.status(401).json({ error: 'Missing or invalid X-Actor-Id / X-Device-Id headers' });
     return;
   }
